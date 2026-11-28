@@ -1,0 +1,7 @@
+build/
+.vscode/
+.idea/
+*.o
+.DS_Store
+COMMIT_MSG.txt
+.ipynb_checkpoints/
