@@ -1,0 +1,29 @@
+TOOLS
+C++17, CMake, Google Test.
+
+DATA STRUCTURE
+Ring buffer of 31 slots holding the last 31 test days.
+- When full, a new day overwrites the oldest.
+- Each slot has a linked list of that day's tests (retests chain on).
+- Days stay sorted, so lookup is a binary search.
+
+WHY
+I need the last 31 tests to see patterns. A fixed-size ring buffer keeps
+exactly that.
+
+TIME COMPLEXITY
+- Add newest day:          O(1)
+- Find a day / retest:     O(log n)
+- Delete a day:            O(n)
+- Show all, stats, alerts: O(n)
+
+SAVING
+The CSV loads into the ring buffer at startup and is rewritten after every
+change. Tests use a frozen copy (tests/data/water_tests_snapshot.csv).
+
+DOSING
+mL = (target - current) / (label rate) x gallons, capped at the label's
+daily max. Brightwell Reef Code A/B, Magnesion, NeoNitro.
+
+RULES
+Functions under 10 lines, one behavior per test, no raw new/delete.

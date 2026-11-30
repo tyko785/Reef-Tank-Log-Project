@@ -188,18 +188,18 @@ TEST(Menu, SaveReportsPath) {
 
 // ---------- autosave ----------
 
-TEST(Autosave, AddAppendsToCsvWhenEnabled) {
+TEST(Autosave, AddRewritesCsvWhenEnabled) {
     ReefLog log;
     std::istringstream in("4\n" + kGood + "0\n");
     std::ostringstream out;
     Session s{log, in, out, ::testing::TempDir() + "reef_autosave.csv", 65, "", "JBJ65", true};
     runMenu(s);
-    EXPECT_TRUE(contains(out.str(), "Appended to"));
+    EXPECT_TRUE(contains(out.str(), "Saved to"));
 }
 
 TEST(Autosave, OffByDefault) {
     ReefLog log;
-    EXPECT_FALSE(contains(run(log, "4\n" + kGood + "0\n"), "Appended to"));
+    EXPECT_FALSE(contains(run(log, "4\n" + kGood + "0\n"), "Saved to"));
 }
 
 TEST(Autosave, DeleteRewritesCsvWhenEnabled) {

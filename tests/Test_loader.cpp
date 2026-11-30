@@ -70,7 +70,7 @@ TEST(LoadFromFile, FixtureChainsRetest) {
 
 TEST(LoadFromFile, ProjectDataLoadsAllRows) {
     ReefLog log;
-    EXPECT_EQ(loadFromFile(std::string(PROJECT_DATA_DIR) + "/water_tests.csv", log)->accepted, 38u);
+    EXPECT_EQ(loadFromFile(std::string(TEST_DATA_DIR) + "/water_tests_snapshot.csv", log)->accepted, 38u);
 }
 
 // ---------- saving ----------

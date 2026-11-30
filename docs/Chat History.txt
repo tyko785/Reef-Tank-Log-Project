@@ -1,0 +1,17 @@
+"Well, we can make up parameters"
+
+"Now basically, I want these to be taken at the same time every day,
+   inserted into a linked list/ circular array. Low numbers out of
+   parameters trigger dosing pumps and then if we wanted to we could have
+   another measurement taken and inserted like a chain kind of how hash
+   maps are and how they deal with multiple values if that's even
+   possible"
+
+"So I want it to take the measurement and dose based on the
+   measurements for brightwell aquatics"
+
+"Or, it writes from the csv into the circular array/ LL data structre
+   then every subsequent input just updates"
+
+"It doesn't have to necessicarily be 31 days. It needs to hold 31
+    tests so that you can observe a pettern"

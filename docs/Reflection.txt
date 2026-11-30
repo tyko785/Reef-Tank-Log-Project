@@ -1,0 +1,5 @@
+1. My first data structure dropped 25 days of data when there was a gap in testing. I noticed the table showed 7 days instead of 31, and pushed for the ring buffer.
+
+2. It kept just adding features and overcomplicating what I actually wanted and needed. I probably should have been more specific at first. I had to curate a lot of what it was doing and I had to go over a lot of things because it just wanted to run witht he assignment. Adding code through terminal commands made it difficult to understand what it was doing as I hadn't done that before.
+
+3. I learned that something that seems easy to do can actually become more complex when AI just dumps code for you to sift through. Similar to the new math proofs coming out, this feels very similar. Also, I noticed that changes made in the future, caused problems so the code may not always be future-proof.

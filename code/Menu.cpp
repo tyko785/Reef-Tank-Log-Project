@@ -108,9 +108,9 @@ std::optional<Reading> promptGuidedReading(Session& s, const std::string& date, 
 
 // New tests are appended to the CSV, so the file keeps full history even after
 // old days roll out of the circular array.
-void appendToCsv(Session& s, const Reading& r) {
+void rewriteCsv(Session& s) {
     if (!s.autosave) return;
-    s.out << (appendToFile(s.dataPath, r) ? "Appended to " : "Could not write ") << s.dataPath << '\n';
+    s.out << (saveToFile(s.dataPath, s.log) ? "Saved to " : "Could not write ") << s.dataPath << '\n';
 }
 
 void addGuided(Session& s, const std::string& date, const std::string& time);
@@ -120,7 +120,7 @@ void storeAndDose(Session& s, const Reading& r) {
     const InsertResult result = s.log.insert(r);
     s.out << insertMessage(result);
     if (result != InsertResult::NewDay && result != InsertResult::Retest) return;
-    appendToCsv(s, r);
+    rewriteCsv(s);
     printDoses(s, r);
     if (!dosingFor(r, s.gallons).empty() && promptYesNo(s, "Log a retest now?")) addGuided(s, r.date, "");
 }
@@ -162,11 +162,6 @@ void addTest(Session& s) {
     addGuided(s, s.today, "08:00");
 }
 
-// Edits and deletes change existing lines, so the whole CSV is rewritten from the log.
-void rewriteCsv(Session& s) {
-    if (!s.autosave) return;
-    s.out << (saveToFile(s.dataPath, s.log) ? "Saved to " : "Could not write ") << s.dataPath << '\n';
-}
 
 void updateTest(Session& s) {
     std::optional<Reading> r = promptReading(s);

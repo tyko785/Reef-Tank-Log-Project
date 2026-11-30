@@ -30,9 +30,9 @@ TEST(ReefLogInsert, SameDateAndTimeIsDuplicate) {
     EXPECT_EQ(log.insert(test("2026-10-01")), InsertResult::Duplicate);
 }
 
-TEST(ReefLogInsert, DateOlderThanWindowIsTooOld) {
-    ReefLog log(5);
-    log.insert(test("2026-10-10"));
+TEST(ReefLogInsert, OlderThanAllWhenFullIsTooOld) {
+    ReefLog log(3);
+    for (const char* d : {"2026-10-10", "2026-10-11", "2026-10-12"}) log.insert(test(d));
     EXPECT_EQ(log.insert(test("2026-10-05")), InsertResult::TooOld);
 }
 
@@ -76,11 +76,23 @@ TEST(ReefLogWrap, NewestDayIsKeptAfterWrap) {
     EXPECT_NE(log.findDay("2026-10-04"), nullptr);
 }
 
-TEST(ReefLogWrap, JumpPastWholeWindowClearsOldDays) {
+TEST(ReefLogWrap, GapBetweenTestsKeepsOldDays) {
     ReefLog log(3);
     log.insert(test("2026-10-01"));
-    log.insert(test("2026-10-20"));
-    EXPECT_EQ(log.dayCount(), 1u);
+    log.insert(test("2026-11-30"));
+    EXPECT_EQ(log.dayCount(), 2u);
+}
+
+TEST(ReefLogWrap, FullBufferEvictsOldestAcrossGap) {
+    ReefLog log(3);
+    for (const char* d : {"2026-10-01", "2026-10-02", "2026-11-30", "2026-12-01"}) log.insert(test(d));
+    EXPECT_EQ(log.latestPerDay().front().date, "2026-10-02");
+}
+
+TEST(ReefLogWrap, OutOfOrderDayIsKeptSorted) {
+    ReefLog log(5);
+    for (const char* d : {"2026-10-01", "2026-10-03", "2026-10-02"}) log.insert(test(d));
+    EXPECT_EQ(log.latestPerDay()[1].date, "2026-10-02");
 }
 
 // ---------- find ----------
@@ -133,6 +145,13 @@ TEST(ReefLogRemove, RemovedDayIsGone) {
 TEST(ReefLogRemove, MissingDayFails) {
     ReefLog log(5);
     EXPECT_FALSE(log.removeDay("2026-10-01"));
+}
+
+TEST(ReefLogRemove, RemovingMiddleDayKeepsOrder) {
+    ReefLog log(5);
+    for (const char* d : {"2026-10-01", "2026-10-02", "2026-10-03"}) log.insert(test(d));
+    log.removeDay("2026-10-02");
+    EXPECT_EQ(log.latestPerDay()[1].date, "2026-10-03");
 }
 
 TEST(ReefLogRemove, DayCanBeReAddedAsNewDay) {

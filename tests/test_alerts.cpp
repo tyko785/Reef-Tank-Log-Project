@@ -11,7 +11,7 @@ Reading healthy(const std::string& date = "2026-10-01", double alk = 8.5) {
 
 ReefLog projectLog() {
     ReefLog log;
-    loadFromFile(std::string(PROJECT_DATA_DIR) + "/water_tests.csv", log);
+    loadFromFile(std::string(TEST_DATA_DIR) + "/water_tests_snapshot.csv", log);
     return log;
 }
 }  // namespace

@@ -1,18 +1,17 @@
 #pragma once
-#include <functional>
 #include <string>
 #include <vector>
 #include "DayChain.hpp"
 
 enum class InsertResult { NewDay, Retest, Duplicate, TooOld };
 
-// Circular array of day slots. A reading's slot is dayNumber(date) % capacity,
-// like a hash function keyed on the date; same-day readings chain in that
-// slot's DayChain. The log holds the newest `capacity` days: a newer day that
-// lands on an occupied slot evicts the older day stored there.
+// Ring buffer holding the last `capacity` test days, oldest to newest.
+// Each slot is one day: its date plus a DayChain of that day's readings
+// (the scheduled test and any retests). When all slots are full, a new day
+// overwrites the oldest day. Days stay in date order, so lookups use binary search.
 class ReefLog {
 public:
-    explicit ReefLog(size_t capacity = 365);
+    explicit ReefLog(size_t capacity = 31);
 
     InsertResult insert(const Reading& r);
     const DayChain* findDay(const std::string& date) const;
@@ -23,30 +22,27 @@ public:
     std::vector<Reading> allReadings() const;   // oldest -> newest, with retests
     std::vector<Reading> latestInRange(const std::string& from, const std::string& to) const;
 
-    size_t dayCount() const;
+    size_t dayCount() const { return count_; }
     size_t readingCount() const;
     size_t capacity() const { return slots_.size(); }
 
 private:
-    struct Slot;
-    using Visitor = std::function<void(const DayChain&)>;
+    struct Slot {
+        std::string date;
+        DayChain chain;
+    };
 
-    size_t indexOf(long day) const;
-    long oldestDay() const { return newest_ - static_cast<long>(capacity()) + 1; }
-    bool inWindow(long day) const;
-    const Slot* liveSlot(long day) const;
-    Slot* liveSlot(long day);
-    void advanceTo(long day);
-    bool claim(Slot& slot, long day);
-    void forEachDay(long from, long to, const Visitor& visit) const;
+    Slot& at(size_t i) { return slots_[(head_ + i) % capacity()]; }
+    const Slot& at(size_t i) const { return slots_[(head_ + i) % capacity()]; }
+    bool isFull() const { return count_ == capacity(); }
+    size_t lowerBound(const std::string& date) const;
+    bool holds(size_t i, const std::string& date) const;
+    InsertResult addDay(size_t i, const Reading& r);
+    void dropOldest();
+    void openGap(size_t i);
+    void closeGap(size_t i);
 
     std::vector<Slot> slots_;
-    long newest_ = 0;
-    bool hasData_ = false;
-};
-
-struct ReefLog::Slot {
-    long day = 0;
-    bool used = false;
-    DayChain chain;
+    size_t head_ = 0;   // physical index of the oldest day
+    size_t count_ = 0;  // number of days stored
 };

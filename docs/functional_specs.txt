@@ -1,0 +1,24 @@
+FEATURES
+- Load tests from a CSV
+- Show all tests, one day, or a date range
+- Add a test (asks for each value) or a same-day retest
+- Update a test or delete a day
+- Stats: min / max / average
+- Alerts: out-of-range values and alk swings
+- Brightwell doses in mL for low values
+
+INPUT
+CSV rows: date, time, tank, temp, salinity, pH, alk, calcium, magnesium,
+nitrate, phosphate. Plus typed values from the menu.
+
+OUTPUT
+Tables, stats, alerts, and dose amounts.
+
+EDGE CASES
+- Missing day:            "No test found"
+- Same date and time:     rejected as a duplicate
+- Same date, later time:  chained as a retest
+- Empty data:             "No tests to display"
+- Invalid input:          bad dates, text instead of numbers, or impossible
+                          values are rejected
+- More than 31 test days: the oldest is dropped
